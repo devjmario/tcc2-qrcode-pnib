@@ -523,6 +523,40 @@ app.post("/historico-alteracoes", async (req, res) => {
 });
 
 
+
+// Consultas autenticadas para reconstruir o banco local em outro dispositivo.
+app.get("/sync/dados", async (_req, res) => {
+  const userId = res.locals.userId as string;
+  try {
+    const [propriedades, animais, eventos, alteracoes] = await Promise.all([
+      pool.query(`SELECT * FROM propriedades WHERE usuario_id = $1 ORDER BY criado_em`, [userId]),
+      pool.query(`SELECT * FROM animais WHERE usuario_id = $1 ORDER BY criado_em`, [userId]),
+      pool.query(`SELECT e.* FROM eventos e
+                  JOIN animais a ON a.id = e.animal_id
+                  WHERE a.usuario_id = $1 ORDER BY e.criado_em`, [userId]),
+      pool.query(`SELECT h.* FROM historico_alteracoes_animais h
+                  JOIN animais a ON a.id = h.animal_id
+                  WHERE a.usuario_id = $1 ORDER BY h.alterado_em`, [userId]),
+    ]);
+    const idsLocalizacao = [...new Set(propriedades.rows
+      .map((p) => p.localizacao_id)
+      .filter((id): id is string => typeof id === "string"))];
+    const localizacoes = idsLocalizacao.length
+      ? (await pool.query(`SELECT * FROM localizacoes WHERE id = ANY($1::uuid[])`, [idsLocalizacao])).rows
+      : [];
+    res.json({
+      localizacoes,
+      propriedades: propriedades.rows,
+      animais: animais.rows,
+      eventos: eventos.rows,
+      alteracoes: alteracoes.rows,
+    });
+  } catch (error) {
+    console.error("Erro ao recuperar dados", error);
+    res.status(500).json({ erro: "Erro ao recuperar dados sincronizados" });
+  }
+});
+
 const PORT = Number(process.env.PORT || 3000);
 
 async function iniciar() {

@@ -7,6 +7,7 @@ import {
 } from "react";
 
 import { db, initDatabase } from "../database/database";
+import { recuperarDados } from "../services/syncService";
 
 import {
   getSession,
@@ -77,6 +78,13 @@ export function AuthProvider({
   ) => {
     const session = await login(email, senha);
     cacheUser(session.usuario);
+    // Recupera antes de liberar as telas, para que a lista já carregue os dados.
+    // A autenticação não falha se a recuperação estiver indisponível.
+    try {
+      await recuperarDados();
+    } catch (erro) {
+      console.warn("Dados remotos não recuperados; use Sincronizar para tentar novamente:", erro);
+    }
     setUser(session.usuario);
   };
 
