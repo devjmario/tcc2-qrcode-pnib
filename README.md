@@ -1,152 +1,203 @@
-# Sistema Móvel de Registro de Eventos Individuais de Bovinos com QR Code
+# Sistema de Registro Individual de Bovinos com QR Code
 
-**Trabalho de Conclusão de Curso II — Engenharia de Software**
+**Trabalho de Conclusão de Curso — Engenharia de Software | UTFPR**
 
-Universidade Tecnológica Federal do Paraná (UTFPR) — Campus Dois Vizinhos
+Protótipo de aplicativo móvel para cadastro, identificação e acompanhamento individual de bovinos, utilizando **QR Code**, armazenamento local e sincronização de dados.
 
-## 📋 Sobre o projeto
+## Sobre o projeto
 
-Este projeto tem como objetivo desenvolver e avaliar um protótipo de aplicativo móvel para auxiliar pequenos produtores rurais no registro e na consulta de informações individuais de bovinos, utilizando a tecnologia **QR Code (Quick Response Code)**.
+O aplicativo permite cadastrar bovinos, gerar e ler códigos QR, registrar eventos de manejo e consultar o histórico individual de cada animal. A solução utiliza uma arquitetura **offline-first**: as informações são armazenadas no dispositivo móvel, em SQLite, e podem ser sincronizadas posteriormente com um servidor centralizado.
 
-A solução busca facilitar o acesso aos cadastros dos animais por meio da leitura de códigos QR utilizando a câmera do smartphone, reduzindo a necessidade de buscas manuais e simplificando o registro de eventos de manejo.
+O projeto foi desenvolvido no contexto do **Plano Nacional de Identificação Individual de Bovinos e Búfalos (PNIB)**, como ferramenta complementar para organização de registros.
 
-O sistema adota uma abordagem **offline-first**, permitindo que informações sejam armazenadas localmente e sincronizadas posteriormente com um servidor quando houver conexão com a internet.
+> **Importante:** os códigos QR são identificadores internos do protótipo. A aplicação não substitui a identificação oficial dos animais, não emite identificadores oficiais e não possui integração com os sistemas governamentais do PNIB.
 
-O trabalho considera o contexto da rastreabilidade bovina no Brasil e as diretrizes do Plano Nacional de Identificação Individual de Bovinos e Búfalos (PNIB).
+## Funcionalidades
 
-> **Importante:** O aplicativo é uma ferramenta complementar para organização de registros individuais de bovinos, não substituindo os mecanismos oficiais de identificação animal.
+- Cadastro e consulta individual de bovinos.
+- Geração de QR Code associado ao identificador interno do animal.
+- Leitura de QR Code pela câmera do smartphone.
+- Salvamento do QR Code como imagem.
+- Registro de eventos de pesagem e vacinação.
+- Consulta ao histórico individual de eventos.
+- Armazenamento local em SQLite.
+- Operações locais sem conexão com o servidor, após a inicialização do aplicativo.
+- Sincronização manual com o banco centralizado.
+- Recuperação de registros sincronizados em outro dispositivo.
+- Nova tentativa de sincronização após falhas de comunicação.
 
-## 🎯 Objetivos
+## Tecnologias utilizadas
 
-### Objetivo geral
-
-Desenvolver e avaliar um protótipo funcional de aplicativo móvel que utilize QR Code para facilitar a identificação, consulta e registro de eventos individuais de bovinos, incluindo operações em ambientes sem conectividade.
-
-### Objetivos específicos
-
-- Desenvolver um aplicativo móvel utilizando React Native e TypeScript.
-- Implementar a leitura de QR Codes utilizando a câmera do smartphone.
-- Associar códigos QR aos cadastros individuais dos bovinos.
-- Permitir a consulta ao histórico de eventos de cada animal.
-- Implementar o registro de vacinação, pesagem e movimentação.
-- Armazenar dados localmente utilizando SQLite.
-- Desenvolver uma API REST com Node.js e Express.
-- Implementar sincronização entre SQLite e PostgreSQL.
-- Avaliar o desempenho, a confiabilidade e a viabilidade técnica do protótipo.
-
-## 🛠️ Tecnologias
-
-| Tecnologia | Finalidade |
+| Componente | Tecnologia |
 |---|---|
-| React Native | Aplicativo móvel |
-| TypeScript | Desenvolvimento mobile |
-| Expo | Ambiente e ferramentas de desenvolvimento |
-| Expo Camera | Leitura de QR Codes |
-| QR Code | Identificação e acesso aos registros |
-| SQLite | Persistência local |
-| Node.js | Backend |
-| Express | API REST |
-| PostgreSQL | Banco de dados central |
-| Git e GitHub | Controle de versão |
+| Aplicativo móvel | React Native e TypeScript |
+| Ambiente móvel | Expo |
+| Navegação | Expo Router |
+| Leitura de QR Code | expo-camera |
+| Banco local | SQLite / expo-sqlite |
+| Identificadores | expo-crypto |
+| API | Node.js, TypeScript e Express |
+| Banco centralizado | PostgreSQL |
+| Comunicação | API REST |
+| Ambiente do banco | Docker Compose |
+| Versionamento | Git e GitHub |
 
-## 🏗️ Arquitetura proposta
-
-O sistema utiliza uma arquitetura cliente-servidor com armazenamento local e sincronização posterior.
+## Arquitetura
 
 ```text
-          Etiqueta QR Code
-                 |
-                 v
-       +-------------------+
-       | Câmera Smartphone |
-       +-------------------+
-                 |
-                 v
-       +-------------------+
-       | Aplicativo Mobile |
-       | React Native      |
-       +-------------------+
-                 |
-                 v
-       +-------------------+
-       | SQLite            |
-       | Banco Local       |
-       +-------------------+
+┌──────────────────────────┐
+│     Aplicativo móvel     │
+│   React Native + Expo    │
+│ Cadastro, QR e eventos   │
+└────────────┬─────────────┘
+             │
+             ▼
+┌──────────────────────────┐
+│       SQLite local       │
+│  Armazenamento offline   │
+└────────────┬─────────────┘
+             │ Sincronização manual
+             ▼
+┌──────────────────────────┐
+│     API REST Express     │
+│      Node.js / TS        │
+└────────────┬─────────────┘
+             │
+             ▼
+┌──────────────────────────┐
+│        PostgreSQL        │
+│   Armazenamento central  │
+└──────────────────────────┘
 ```
 
-A leitura do QR Code permite localizar o cadastro associado ao animal. As informações são armazenadas localmente e poderão ser sincronizadas com o servidor.
+O aplicativo realiza operações locais sem depender de comunicação contínua com o servidor. Com conectividade, a sincronização permite enviar registros locais e recuperar informações centralizadas.
 
-## 📱 Funcionalidades previstas
+## Como executar o projeto
 
-### Cadastro de animais
-- Cadastro individual de bovinos.
-- Associação de identificadores QR Code.
-- Consulta e atualização de informações.
+### Pré-requisitos
 
-### Leitura de QR Code
-- Leitura utilizando a câmera do smartphone.
-- Identificação do animal associado ao código.
-- Acesso ao histórico individual.
+- Node.js e npm.
+- Docker Desktop com Docker Compose.
+- Expo Go em dispositivo compatível, para testes no ambiente de desenvolvimento.
+- Smartphone com câmera para leitura de QR Code.
 
-### Registro de eventos
-- Vacinação.
-- Pesagem.
-- Movimentação e transferência.
-- Entrada e saída de animais.
+### 1. Clonar o repositório
 
-### Operação offline
-- Armazenamento local de registros.
-- Consulta sem conexão com a internet.
-- Sincronização posterior.
-- Tratamento de falhas e prevenção de duplicidade.
-
-## 📂 Estrutura do projeto
-
-```text
-/
-├── mobile/          # Aplicativo React Native
-└── README.md
+```bash
+git clone https://github.com/devjmario/tcc2-qrcode-pnib.git
+cd tcc2-qrcode-pnib
 ```
 
-A estrutura será atualizada conforme o desenvolvimento.
+### 2. Iniciar o PostgreSQL
 
-## 🧪 Metodologia e avaliação
+No diretório que contém `compose.yaml` ou `docker-compose.yml`:
 
-O desenvolvimento utiliza uma abordagem incremental, permitindo implementar e validar progressivamente as funcionalidades.
+```bash
+docker compose up -d
+```
 
-Os testes serão realizados inicialmente em ambiente controlado, utilizando cadastros fictícios de bovinos e códigos QR associados aos registros.
+### 3. Executar o backend
 
-| Métrica | Objetivo |
-|---|---|
-| Tempo de leitura | Medir o acesso ao cadastro via QR Code |
-| Taxa de sucesso | Verificar a confiabilidade da leitura |
-| Tempo de registro | Avaliar a duração do registro de eventos |
-| Busca manual × QR Code | Comparar os métodos de acesso |
-| Operação offline | Verificar o funcionamento sem internet |
-| Integridade dos dados | Validar a sincronização dos registros |
+No diretório do backend:
 
-## 🚧 Status do desenvolvimento
+```bash
+npm install
+npm run dev
+```
 
-**Em desenvolvimento — TCC II (2026).**
+Configure previamente as variáveis de ambiente necessárias para conectar a API ao PostgreSQL, de acordo com os arquivos de configuração do projeto.
 
-O protótipo está em implementação, com foco inicial na interface mobile e na leitura de QR Codes.
+Endpoint de verificação:
 
-As demais funcionalidades serão desenvolvidas e validadas progressivamente.
+```http
+GET /health
+```
 
-## 🎓 Informações acadêmicas
+### 4. Executar o aplicativo móvel
 
-**Instituição:** Universidade Tecnológica Federal do Paraná (UTFPR)
+No diretório do projeto mobile:
 
-**Campus:** Dois Vizinhos — Paraná
+```bash
+npm install
+npx expo start
+```
 
-**Curso:** Engenharia de Software
+Abra o projeto pelo Expo Go. Para acessar o backend a partir de um smartphone físico, configure a URL da API com um endereço IP do computador acessível pela rede local.
 
-**Trabalho:** Trabalho de Conclusão de Curso II
+> **Atenção:** `localhost` no smartphone refere-se ao próprio aparelho, não ao computador que executa a API.
 
-**Autor:** José Mário da Silva Santos
+### 5. Verificar a sincronização
 
-**Ano:** 2026
+1. Inicie o PostgreSQL e a API.
+2. Abra o aplicativo e cadastre um animal.
+3. Registre um evento de pesagem ou vacinação.
+4. Acione a sincronização manual.
+5. Confira os registros no PostgreSQL.
+6. Em outro dispositivo, execute a sincronização e consulte os dados recuperados.
 
-## 📄 Licença
+> **Nota sobre a instalação:** os caminhos exatos das pastas e os nomes das variáveis de ambiente devem ser conferidos na estrutura atual do repositório antes da publicação definitiva deste README.
 
-Projeto desenvolvido para fins acadêmicos. Nenhuma licença de reutilização foi definida até o momento.
+## Avaliação e testes
+
+O protótipo foi submetido a **22 casos de teste** em ambiente controlado.
+
+| Categoria | Quantidade |
+|---|---:|
+| Validação funcional | 6 |
+| Operação offline | 6 |
+| Integração entre dispositivos | 6 |
+| Recuperação de falhas | 4 |
+| **Total** | **22** |
+
+### Resultados
+
+| Classificação | Quantidade |
+|---|---:|
+| Aprovados | 20 |
+| Parcialmente aprovados | 1 |
+| Inconclusivos | 1 |
+| Reprovados | 0 |
+
+**20 de 22 casos (90,9%) foram aprovados integralmente.**
+
+- **CT-F05 — Inconclusivo:** o teclado numérico não permitiu inserir valor negativo, impedindo a verificação completa da validação de pesagem.
+- **CT-O02 — Parcialmente aprovado:** a inicialização sem Internet apresentou limitações associadas ao ambiente de desenvolvimento Expo.
+
+Os resultados se referem ao ambiente controlado utilizado e não demonstram desempenho em condições reais de manejo bovino.
+
+## Demonstrações dos testes
+
+Os vídeos a seguir documentam os principais cenários avaliados durante os testes do protótipo:
+
+| ID | Cenário demonstrado | Vídeo |
+|---|---|---|
+| **V01** | Leitura de QR Code sem conexão com a Internet | [Assistir no YouTube](https://www.youtube.com/shorts/3tan0sB5FKs) |
+| **V02** | Cadastro de animais e registro de eventos offline | [Assistir no YouTube](https://www.youtube.com/shorts/ZW0ikFQOdA0) |
+| **V03** | Sincronização de registros entre dois dispositivos | [Assistir no YouTube](https://www.youtube.com/watch?v=om9xRf4NCjM) |
+| **V04** | Recuperação de registros após indisponibilidade da API | [Assistir no YouTube](https://www.youtube.com/watch?v=pQ4vQQUG5dI) |
+
+Esses registros audiovisuais complementam os resultados apresentados no TCC e não substituem os procedimentos e critérios de avaliação descritos no relatório.
+
+## Limitações conhecidas
+
+- Não houve validação sistemática em propriedades rurais com animais reais.
+- Não foram medidas quantitativamente a velocidade ou a taxa de sucesso de leitura dos códigos QR.
+- A inicialização totalmente offline não foi comprovada em uma versão independente do ambiente de desenvolvimento Expo.
+- Não foi realizada validação abrangente de conflitos entre alterações simultâneas em diferentes dispositivos.
+- A prevenção de duplicidades foi observada em cenários específicos, sem comprovação para todas as entidades e condições possíveis.
+- Não existe integração com bases oficiais do PNIB.
+
+## Trabalhos futuros
+
+Entre as possibilidades de evolução estão testes em propriedades rurais, avaliação da durabilidade das etiquetas QR Code, aprimoramento da sincronização e resolução de conflitos, além de medições de desempenho e usabilidade.
+
+Também poderão ser investigadas possibilidades de interoperabilidade com sistemas oficiais, respeitando seus requisitos e mecanismos de identificação.
+
+## Contexto acadêmico
+
+Projeto desenvolvido como Trabalho de Conclusão de Curso de **Engenharia de Software da Universidade Tecnológica Federal do Paraná (UTFPR), Campus Dois Vizinhos**, em 2026.
+
+**Autor:** José Mário da Silva Santos  
+**Repositório:** https://github.com/devjmario/tcc2-qrcode-pnib
+
+O objetivo do trabalho é investigar a viabilidade técnica de um aplicativo móvel com QR Code e armazenamento offline como ferramenta complementar de apoio ao registro e à consulta de eventos individuais de bovinos.
